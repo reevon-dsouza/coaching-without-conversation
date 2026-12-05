@@ -17,3 +17,6 @@ table { border-collapse: collapse; }
 th, td { border: 1px solid #ccc; padding: .3rem .6rem; text-align: left; }
 li.selected { font-weight: 700; }
 code { background: #f0f0f0; padding: 0 .3rem; }
+.thread blockquote { margin: .5rem 0; padding-left: .75rem; border-left: 3px solid #ccc; }
+.thread .q { border-left-color: #0b57d0; }
+button.link { background: none; border: 0; padding: 0; color: #0b57d0; text-decoration: underline; }

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learner</title><link rel="stylesheet" href="/app.css"></head>
+<body>
+<h1>Learner</h1>
+<button id="logout" type="button">Sign out</button>
+<p id="msg" class="error" role="alert"></p>
+<section id="join" hidden><h2>Join your coach</h2><div id="join-body"></div></section>
+<div id="main" hidden>
+  <section id="exercises"><h2>Exercises</h2><div id="exercises-body"></div></section>
+  <section id="attempt" hidden><h2>Attempt</h2><div id="attempt-body"></div></section>
+  <section id="progress"><h2>Progress</h2><div id="progress-body"></div></section>
+</div>
+<script type="module" src="/learner.js"></script>
+</body>
+</html>
