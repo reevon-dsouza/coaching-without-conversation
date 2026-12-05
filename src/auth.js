@@ -6,7 +6,7 @@ const scrypt = promisify(crypto.scrypt);
 const WEEK_MS = 7 * 24 * 3600 * 1000;
 const COOKIE_ATTRS = 'HttpOnly; SameSite=Strict; Path=/';
 
-const httpError = (status, message) => Object.assign(new Error(message), { status });
+export const httpError = (status, message) => Object.assign(new Error(message), { status });
 
 export async function hashPassword(pw) {
   const salt = crypto.randomBytes(16);

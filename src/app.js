@@ -1,6 +1,7 @@
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { authRoutes } from './auth.js';
+import { pairsRoutes } from './routes/pairs.js';
 
 const publicDir = fileURLToPath(new URL('../public', import.meta.url));
 
@@ -11,6 +12,7 @@ export function createApp({ db, ai }) {
   app.use(express.static(publicDir));
   // Later tasks mount routers here, e.g. app.use('/api', makeRouter({ db, ai }));
   app.use('/api', authRoutes({ db }));
+  app.use('/api', pairsRoutes({ db }));
   app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
