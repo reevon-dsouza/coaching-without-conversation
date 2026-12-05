@@ -90,3 +90,22 @@ test('learner exercise list contains no private brief fields', async () => {
   assert.equal(r.body[0].attempt, null);
   for (const s of ['growth forecast', 'one assumption at a time', 'goal', 'mustDo', 'mustNot']) assert.ok(!raw.includes(s));
 });
+
+test('coach lists own pair exercises newest first; others blocked', async () => {
+  const { coach, learner, pairId } = await makePair(base);
+  for (const [title, mode] of [['One', 'coached'], ['Two', 'probe']])
+    await api(base, `/api/pairs/${pairId}/exercises`, { method: 'POST', cookie: coach, body: { title, prompt: 'P', mode } });
+  const r = await api(base, `/api/pairs/${pairId}/exercises`, { cookie: coach });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.map(e => [e.title, e.mode]), [['Two', 'probe'], ['One', 'coached']]);
+  assert.deepEqual(Object.keys(r.body[0]).sort(), ['id', 'mode', 'prompt', 'title']);
+  assert.equal((await api(base, `/api/pairs/${pairId}/exercises`, { cookie: await reg('coach') })).status, 404);
+  assert.equal((await api(base, `/api/pairs/${pairId}/exercises`, { cookie: learner })).status, 403);
+});
+
+test('GET /api/skills serves the catalog to signed-in users only', async () => {
+  assert.equal((await api(base, '/api/skills')).status, 401);
+  const r = await api(base, '/api/skills', { cookie: await reg('learner') });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body, SKILLS);
+});

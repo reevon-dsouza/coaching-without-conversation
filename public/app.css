@@ -1,0 +1,19 @@
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1rem; color: #1a1a1a; }
+section { border-top: 1px solid #ccc; margin-top: 1.5rem; padding-top: 1rem; }
+label { display: block; margin-top: .75rem; font-weight: 600; }
+label.inline, fieldset label { display: inline-block; font-weight: normal; margin-right: 1rem; }
+textarea, input[type=text], input[type=password], select { width: 100%; max-width: 40rem; padding: .4rem; font: inherit; box-sizing: border-box; }
+select { width: auto; }
+textarea { min-height: 3.5rem; }
+button { font: inherit; padding: .4rem .9rem; margin: .5rem .5rem 0 0; cursor: pointer; }
+:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+.hint { color: #555; font-size: .9rem; font-weight: normal; }
+.error { color: #b00020; }
+.ok { color: #0a6b2d; }
+.badge { display: inline-block; padding: 0 .5rem; border-radius: .6rem; background: #e6e6e6; font-size: .85rem; }
+.badge.fallback { background: #ffe9b3; }
+.attempt { border: 1px solid #ccc; border-radius: 6px; padding: .75rem; margin: .75rem 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #ccc; padding: .3rem .6rem; text-align: left; }
+li.selected { font-weight: 700; }
+code { background: #f0f0f0; padding: 0 .3rem; }

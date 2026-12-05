@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coaching without conversation</title><link rel="stylesheet" href="/app.css"></head>
+<body>
+<h1>Coaching without conversation</h1>
+<p id="msg" class="error" role="alert"></p>
+<section>
+  <h2>Sign in</h2>
+  <form id="login">
+    <label for="lu">Username</label><input id="lu" type="text" name="username" autocomplete="username" required>
+    <label for="lp">Password</label><input id="lp" type="password" name="password" autocomplete="current-password" required>
+    <button type="submit">Sign in</button>
+  </form>
+</section>
+<section>
+  <h2>Register</h2>
+  <form id="register">
+    <label for="ru">Username <span class="hint">(3-32 letters, digits or underscore, lowercase)</span></label>
+    <input id="ru" type="text" name="username" autocomplete="username" required>
+    <label for="rp">Password <span class="hint">(at least 8 characters)</span></label>
+    <input id="rp" type="password" name="password" autocomplete="new-password" required>
+    <fieldset><legend>I am a</legend>
+      <label><input type="radio" name="role" value="coach" checked> Coach</label>
+      <label><input type="radio" name="role" value="learner"> Learner</label>
+    </fieldset>
+    <button type="submit">Register</button>
+  </form>
+</section>
+<script type="module">
+import { api } from '/api.js';
+const msg = document.getElementById('msg');
+const go = u => { location.href = u.role === 'coach' ? '/coach.html' : '/learner.html'; };
+api('/me').then(go, () => {});
+for (const f of document.querySelectorAll('form')) f.addEventListener('submit', async e => {
+  e.preventDefault();
+  msg.textContent = '';
+  const d = Object.fromEntries(new FormData(f));
+  try { go(await api(f.id === 'login' ? '/login' : '/register', { method: 'POST', body: d })); }
+  catch (err) { msg.textContent = err.message; }
+});
+</script>
+</body>
+</html>

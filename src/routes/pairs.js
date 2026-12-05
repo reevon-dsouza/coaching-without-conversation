@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
 import { requireUser, requireRole, httpError } from '../auth.js';
-import { validateBrief, latestBrief } from '../skills.js';
+import { SKILLS, validateBrief, latestBrief } from '../skills.js';
 
 const text = (v, max) => typeof v === 'string' && v.length >= 1 && v.length <= max;
 
@@ -57,6 +57,12 @@ export function pairsRoutes({ db }) {
       .run(req.pair.id, title, prompt, mode, Date.now()).lastInsertRowid);
     res.status(201).json({ id });
   });
+
+  r.get('/pairs/:id/exercises', coach, ownPair, (req, res) => {
+    res.json(db.prepare('SELECT id, title, prompt, mode FROM exercises WHERE pair_id = ? ORDER BY id DESC').all(req.pair.id));
+  });
+
+  r.get('/skills', requireUser(db), (req, res) => res.json(SKILLS));
 
   r.post('/join', learner, (req, res) => {
     const { inviteCode } = req.body ?? {};
