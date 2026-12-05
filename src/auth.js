@@ -70,8 +70,8 @@ export function authRoutes({ db }) {
 
   r.post('/login', async (req, res) => {
     const { username, password } = req.body ?? {};
-    const row = typeof username === 'string' && typeof password === 'string'
-      ? db.prepare('SELECT id, username, role, pw_hash FROM users WHERE username = ?').get(username) : null;
+    if (typeof username !== 'string' || typeof password !== 'string') throw httpError(400, 'username and password required');
+    const row = db.prepare('SELECT id, username, role, pw_hash FROM users WHERE username = ?').get(username);
     if (!row || !(await verifyPassword(password, row.pw_hash))) throw httpError(401, 'invalid credentials');
     startSession(res, { id: row.id, username: row.username, role: row.role }, 200);
   });

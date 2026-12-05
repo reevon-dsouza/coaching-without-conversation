@@ -57,3 +57,8 @@ test('stored hash is not the password', async () => {
   assert.ok(!pw_hash.includes('longpass1'));
   assert.match(pw_hash, /^[0-9a-f]{32}:[0-9a-f]{128}$/);
 });
+
+test('login with missing or non-string fields is 400', async () => {
+  assert.equal((await api(base, '/api/login', { method: 'POST' })).status, 400);
+  assert.equal((await api(base, '/api/login', { method: 'POST', body: { username: 5, password: 'x' } })).status, 400);
+});
