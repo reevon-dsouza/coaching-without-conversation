@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { authRoutes } from './auth.js';
 import { pairsRoutes } from './routes/pairs.js';
 import { attemptsRoutes } from './routes/attempts.js';
+import { progressRoutes } from './routes/progress.js';
 
 const publicDir = fileURLToPath(new URL('../public', import.meta.url));
 
@@ -15,6 +16,7 @@ export function createApp({ db, ai }) {
   app.use('/api', authRoutes({ db }));
   app.use('/api', pairsRoutes({ db }));
   app.use('/api', attemptsRoutes({ db, ai }));
+  app.use('/api', progressRoutes({ db }));
   app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { requireUser, requireRole, httpError } from '../auth.js';
 import { latestBrief, briefAt, learnerBriefView } from '../skills.js';
 import { nextQuestion } from '../mediator.js';
-import { gradeAttempt } from '../grading.js';
+import { gradeAttempt, effectiveScores } from '../grading.js';
 
 export function attemptsRoutes({ db, ai }) {
   const r = Router();
@@ -14,15 +14,6 @@ export function attemptsRoutes({ db, ai }) {
     `SELECT a.*, e.title, e.prompt, e.mode, e.pair_id FROM attempts a
      JOIN exercises e ON e.id = a.exercise_id JOIN pairs p ON p.id = e.pair_id
      WHERE a.id = ? AND p.learner_id = ?`).get(Number(id), userId);
-
-  // {first:{skill:{score,evidence,source}}, final:{...}}; the coach row wins (sorted after 'ai', so it overwrites).
-  const effectiveScores = attemptId => {
-    const out = { first: {}, final: {} };
-    for (const s of db.prepare("SELECT draft, skill, score, evidence, source FROM scores WHERE attempt_id = ? ORDER BY source").all(attemptId)) {
-      out[s.draft][s.skill] = { score: s.score, evidence: s.evidence, source: s.source };
-    }
-    return out;
-  };
 
   r.post('/exercises/:id/attempts', learner, (req, res) => {
     const ex = db.prepare(
@@ -76,7 +67,7 @@ export function attemptsRoutes({ db, ai }) {
     if (!att) throw httpError(404, 'attempt not found');
     const rounds = db.prepare('SELECT id, learner_text AS text, question FROM rounds WHERE attempt_id = ? ORDER BY idx').all(att.id);
     const rubric = learnerBriefView(briefAt(db, att.pair_id, att.brief_version)).rubric;
-    const final = effectiveScores(att.id).final;
+    const final = effectiveScores(db, att.id).final;
     const scores = Object.keys(rubric).filter(k => final[k])
       .map(skill => ({ skill, score: final[skill].score, evidence: final[skill].evidence, level: rubric[skill][final[skill].score] }));
     res.json({
@@ -122,7 +113,7 @@ export function attemptsRoutes({ db, ai }) {
         id: x.id, idx: x.idx, text: x.learner_text, question: x.question, source: x.question_source,
         verdict: x.verdict ? JSON.parse(x.verdict) : null, flagged: !!x.flagged,
       })),
-      scores: effectiveScores(a.id),
+      scores: effectiveScores(db, a.id),
     })));
   });
 

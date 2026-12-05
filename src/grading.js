@@ -34,3 +34,12 @@ export async function gradeAttempt({ db, ai, attemptId, brief, exercise, firstTe
   }
   return true;
 }
+
+/** {first:{skill:{score,evidence,source}}, final:{...}}; the coach row wins (sorted after 'ai', so it overwrites). */
+export function effectiveScores(db, attemptId) {
+  const out = { first: {}, final: {} };
+  for (const s of db.prepare("SELECT draft, skill, score, evidence, source FROM scores WHERE attempt_id = ? ORDER BY source").all(attemptId)) {
+    out[s.draft][s.skill] = { score: s.score, evidence: s.evidence, source: s.source };
+  }
+  return out;
+}
