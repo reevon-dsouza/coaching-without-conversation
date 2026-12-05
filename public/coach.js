@@ -18,8 +18,8 @@ function renderPairs() {
     h('button', { type: 'button', onclick: async () => {
       try { newCode = (await api('/pairs', { method: 'POST', body: {} })).inviteCode; await loadPairs(); } catch (e) { fail(e); }
     } }, 'New pair'),
-    newCode && h('p', { class: 'ok', role: 'status' }, `Invite code: `, h('code', {}, newCode),
-      '. Give this code to your learner. You will never message them here — you coach through the brief.'),
+    newCode ? h('p', { class: 'ok', role: 'status' }, `Invite code: `, h('code', {}, newCode),
+      '. Give this code to your learner. You will never message them here — you coach through the brief.') : [],
     pairs.length ? h('ul', {}, pairs.map(p => h('li', { class: p.id === selected ? 'selected' : null },
       h('button', { type: 'button', 'aria-pressed': String(p.id === selected), onclick: () => select(p.id) }, `Pair ${p.id}`),
       p.learner ? `learner: ${p.learner}` : `waiting for learner (code ${p.inviteCode})`,
