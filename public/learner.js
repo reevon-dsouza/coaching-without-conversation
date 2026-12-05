@@ -54,7 +54,7 @@ async function showAttempt(id) {
       if (!confirm('Submit your final answer? You cannot change it afterwards.')) return;
       submit.disabled = send.disabled = true; msg.textContent = '';
       try { await api(`/attempts/${id}/submit`, { method: 'POST', body: {} }); } catch (e) { fail(e); }
-      await Promise.all([showAttempt(id), loadExercises(), loadProgress()]);
+      await Promise.all([showAttempt(id), loadExercises(), loadProgress()]).catch(fail);
     } }, 'Submit final');
     ta.addEventListener('input', () => {
       const n = ta.value.trim().length;
@@ -64,10 +64,15 @@ async function showAttempt(id) {
     parts.push(h('form', { onsubmit: async e => {
       e.preventDefault(); msg.textContent = '';
       send.disabled = submit.disabled = true; count.textContent = 'Sending…';
-      try { await api(`/attempts/${id}/rounds`, { method: 'POST', body: { text: ta.value } }); } catch (err) { fail(err); }
-      await showAttempt(id);
+      try { await api(`/attempts/${id}/rounds`, { method: 'POST', body: { text: ta.value } }); }
+      catch (err) {
+        // Keep the learner's text; restore the counter and buttons.
+        fail(err); ta.dispatchEvent(new Event('input')); submit.disabled = !a.rounds.length;
+        return;
+      }
+      await showAttempt(id).catch(fail);
     } }, h('label', { for: 'draft' }, 'Your draft'), ta, count, send, submit));
-  } else if (!a.graded) {
+  } else if (a.scores.length === 0) {
     parts.push(h('p', { role: 'status' }, 'Your answer is submitted and waiting for a score.'));
   } else {
     parts.push(h('h3', {}, 'Results'), h('ul', {}, a.scores.map(s => h('li', {},

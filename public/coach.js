@@ -132,17 +132,18 @@ async function renderAudit() {
   try { atts = await api(`/pairs/${pid}/attempts`); } catch (e) { return fail(e); }
   if (pid !== selected) return;
   box.replaceChildren(...(atts.length ? atts.map(a => {
-    const skills = [...new Set([...Object.keys(a.scores.first), ...Object.keys(a.scores.final)])];
+    const skills = a.skills; // the attempt's pinned brief skills, so ungraded attempts can be scored by hand
     const cell = (draft, skill) => {
       const s = a.scores[draft][skill];
-      if (!s || a.status !== 'submitted') return h('td', {}, '—');
+      if (a.status !== 'submitted') return h('td', {}, '—');
       const id = `sc-${a.id}-${draft}-${skill}`;
       const sel = h('select', { id, 'aria-label': `${SKILLS[skill]?.label ?? skill}, ${draft} draft`, onchange: async () => {
+        if (sel.value === '') return;
         try { await api(`/attempts/${a.id}/scores`, { method: 'PUT', body: { draft, skill, score: Number(sel.value) } }); renderAudit(); renderProgress(); }
         catch (err) { fail(err); }
-      } }, [0, 1, 2, 3].map(n => h('option', { value: n }, String(n))));
-      sel.value = String(s.score);
-      return h('td', {}, sel, ' ', h('span', { class: 'hint' }, s.source === 'coach' ? 'Coach' : 'AI'));
+      } }, !s && h('option', { value: '' }, '—'), [0, 1, 2, 3].map(n => h('option', { value: n }, String(n))));
+      sel.value = s ? String(s.score) : '';
+      return h('td', {}, sel, ' ', h('span', { class: 'hint' }, !s ? 'Not scored' : s.source === 'coach' ? 'Coach' : 'AI'));
     };
     return h('div', { class: 'attempt' },
       h('h3', {}, `${a.exercise.title} `, h('span', { class: 'badge' }, a.exercise.mode), ` — ${a.status}, brief v${a.briefVersion}`),

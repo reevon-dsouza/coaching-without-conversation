@@ -62,3 +62,13 @@ test('login with missing or non-string fields is 400', async () => {
   assert.equal((await api(base, '/api/login', { method: 'POST' })).status, 400);
   assert.equal((await api(base, '/api/login', { method: 'POST', body: { username: 5, password: 'x' } })).status, 400);
 });
+
+test('non-UNIQUE insert failure on register is a logged 500, not 409', async t => {
+  const logged = t.mock.method(console, 'error', () => {});
+  app.db.exec("CREATE TRIGGER boom BEFORE INSERT ON users BEGIN SELECT RAISE(ABORT, 'disk on fire'); END");
+  try {
+    const r = await reg('trig_user');
+    assert.deepEqual([r.status, r.body], [500, { error: 'internal error' }]);
+    assert.equal(logged.mock.callCount(), 1);
+  } finally { app.db.exec('DROP TRIGGER boom'); }
+});

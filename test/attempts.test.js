@@ -50,7 +50,8 @@ test('invalid text is 400 and costs no AI call', async () => {
   assert.equal(s.ai.calls.askFollowUp, undefined);
 });
 
-test('AI outage gives the coach fallback question', async () => {
+test('AI outage gives the coach fallback question', async t => {
+  t.mock.method(console, 'error', () => {}); // the mediator logs the simulated outage
   const ai = fakeAi({ askFollowUp: async () => { throw new Error('down'); } });
   const s = await setup({ ai });
   assert.equal((await s.round('draft')).body.question, DEFAULT_BRIEF.fallbackQuestion);
@@ -220,4 +221,22 @@ test('override validation', async () => {
   assert.equal((await put(ok, other)).status, 404);
   assert.equal((await put(ok, s.learner)).status, 403);
   assert.equal((await put(ok)).status, 204);
+});
+
+test("another coach's pair, attempts and progress are 404", async () => {
+  const s = await setup();
+  await s.round('a draft');
+  await submit(s);
+  const other = (await makePair(s.app.base)).coach;
+  assert.equal((await api(s.app.base, `/api/pairs/${s.pairId}/attempts`, { cookie: other })).status, 404);
+  assert.equal((await api(s.app.base, `/api/pairs/${s.pairId}/progress`, { cookie: other })).status, 404);
+  assert.equal((await api(s.app.base, `/api/attempts/${s.attId}/scores`, { method: 'PUT', cookie: other, body: { draft: 'final', skill: 'assumptions', score: 3 } })).status, 404);
+});
+
+test('coach audit lists the pinned brief skills for every attempt, scored or not', async () => {
+  const s = await setup({ ai: fakeAi({ grade: async () => { throw new Error('down'); } }) });
+  await s.round('a draft');
+  await submit(s);
+  const [att] = (await api(s.app.base, `/api/pairs/${s.pairId}/attempts`, { cookie: s.coach })).body;
+  assert.deepEqual([att.graded, att.skills, att.scores], [false, ['assumptions'], { first: {}, final: {} }]);
 });

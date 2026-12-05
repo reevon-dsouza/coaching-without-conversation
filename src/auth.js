@@ -64,7 +64,10 @@ export function authRoutes({ db }) {
     let id;
     try {
       id = Number(db.prepare('INSERT INTO users (username, pw_hash, role) VALUES (?, ?, ?)').run(username, hash, role).lastInsertRowid);
-    } catch { throw httpError(409, 'username taken'); }
+    } catch (e) {
+      if (!/UNIQUE/.test(e.message)) throw e;
+      throw httpError(409, 'username taken');
+    }
     startSession(res, { id, username, role }, 201);
   });
 

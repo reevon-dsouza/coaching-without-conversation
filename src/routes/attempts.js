@@ -108,7 +108,7 @@ export function attemptsRoutes({ db, ai }) {
     const roundsOf = db.prepare('SELECT id, idx, learner_text, question, question_source, verdict, flagged FROM rounds WHERE attempt_id = ? ORDER BY idx');
     res.json(attempts.map(a => ({
       id: a.id, exercise: { id: a.ex_id, title: a.title, mode: a.mode }, briefVersion: a.brief_version,
-      status: a.status, graded: !!a.graded,
+      status: a.status, graded: !!a.graded, skills: briefAt(db, Number(req.params.id), a.brief_version).skills,
       rounds: roundsOf.all(a.id).map(x => ({
         id: x.id, idx: x.idx, text: x.learner_text, question: x.question, source: x.question_source,
         verdict: x.verdict ? JSON.parse(x.verdict) : null, flagged: !!x.flagged,

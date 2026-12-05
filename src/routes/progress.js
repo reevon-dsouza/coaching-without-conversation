@@ -9,7 +9,7 @@ export function progressRoutes({ db }) {
 
   const attemptsOf = pairId => db.prepare(
     `SELECT a.id, a.submitted_at, e.mode FROM attempts a JOIN exercises e ON e.id = a.exercise_id
-     WHERE e.pair_id = ? AND a.status = 'submitted' AND a.graded = 1`).all(pairId);
+     WHERE e.pair_id = ? AND a.status = 'submitted'`).all(pairId);
   const skillsOf = (pairId, atts) => {
     const brief = latestBrief(db, pairId);
     const num = m => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.score]));
@@ -22,12 +22,15 @@ export function progressRoutes({ db }) {
   r.get('/pairs/:id/progress', requireUser(db), requireRole('coach'), (req, res) => {
     const pair = db.prepare('SELECT id FROM pairs WHERE id = ? AND coach_id = ?').get(Number(req.params.id), req.user.id);
     if (!pair) throw httpError(404, 'pair not found');
-    const atts = attemptsOf(pair.id);
-    const ids = atts.map(a => a.id).join(',') || 'NULL'; // ids are our own integers
     res.json({
-      skills: skillsOf(pair.id, atts),
-      fidelity: fidelityStats(db.prepare(`SELECT question_source, flagged FROM rounds WHERE attempt_id IN (${ids})`).all()),
-      agreement: agreement(db.prepare(`SELECT attempt_id, draft, skill, source FROM scores WHERE attempt_id IN (${ids})`).all()),
+      skills: skillsOf(pair.id, attemptsOf(pair.id)),
+      // Fidelity covers every round the mediator asked, including open and ungraded attempts.
+      fidelity: fidelityStats(db.prepare(
+        `SELECT r.question_source, r.flagged FROM rounds r JOIN attempts a ON a.id = r.attempt_id
+         JOIN exercises e ON e.id = a.exercise_id WHERE e.pair_id = ?`).all(pair.id)),
+      agreement: agreement(db.prepare(
+        `SELECT s.attempt_id, s.draft, s.skill, s.source FROM scores s JOIN attempts a ON a.id = s.attempt_id
+         JOIN exercises e ON e.id = a.exercise_id WHERE e.pair_id = ? AND a.status = 'submitted'`).all(pair.id)),
     });
   });
 

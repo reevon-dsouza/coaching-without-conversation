@@ -2,6 +2,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeProgress, fidelityStats, agreement } from '../src/progress.js';
 import { startApp, api, makePair } from './helpers.js';
+import { fakeAi } from '../src/ai/fake.js';
 
 const P = (t, s) => ({ mode: 'probe', submittedAt: t, first: { assumptions: s }, final: { assumptions: s } });
 const C = (t, f, l) => ({ mode: 'coached', submittedAt: t, first: { assumptions: f }, final: { assumptions: l } });
@@ -57,4 +58,37 @@ test('progress endpoints', async () => {
   assert.deepEqual(Object.keys(l.body), ['skills']);
   assert.equal(l.body.skills[0].probes, 3);
   assert.equal((await api(app.base, `/api/pairs/${pairId}/progress`, { cookie: learner })).status, 403);
+});
+
+test('grading outage: coach scores on ungraded probes count toward progress and reach the learner', async () => {
+  const app = await startApp({ ai: fakeAi({ grade: async () => { throw new Error('down'); } }) }); apps.push(app);
+  const { coach, learner, pairId } = await makePair(app.base);
+  let lastAtt;
+  for (let i = 0; i < 3; i++) {
+    const ex = await api(app.base, `/api/pairs/${pairId}/exercises`, { method: 'POST', cookie: coach, body: { title: `t${i}`, prompt: 'p', mode: 'probe' } });
+    lastAtt = (await api(app.base, `/api/exercises/${ex.body.id}/attempts`, { method: 'POST', cookie: learner })).body.id;
+    await api(app.base, `/api/attempts/${lastAtt}/rounds`, { method: 'POST', cookie: learner, body: { text: 'my draft' } });
+    assert.equal((await api(app.base, `/api/attempts/${lastAtt}/submit`, { method: 'POST', cookie: learner, body: {} })).body.graded, false);
+    for (const draft of ['first', 'final'])
+      assert.equal((await api(app.base, `/api/attempts/${lastAtt}/scores`, { method: 'PUT', cookie: coach, body: { draft, skill: 'assumptions', score: 2 } })).status, 204);
+  }
+  const c = await api(app.base, `/api/pairs/${pairId}/progress`, { cookie: coach });
+  assert.deepEqual([c.body.skills[0].probes, c.body.skills[0].current], [3, 2]);
+  const g = (await api(app.base, `/api/attempts/${lastAtt}`, { cookie: learner })).body;
+  assert.deepEqual([g.graded, g.scores.map(s => s.score)], [false, [2]]);
+});
+
+test('fidelity counts rounds from ungraded and still-open attempts', async t => {
+  t.mock.method(console, 'error', () => {}); // the mediator logs the simulated outage
+  const down = async () => { throw new Error('down'); };
+  const app = await startApp({ ai: fakeAi({ askFollowUp: down, grade: down }) }); apps.push(app);
+  const { coach, learner, pairId } = await makePair(app.base);
+  for (const submit of [true, false]) {
+    const ex = await api(app.base, `/api/pairs/${pairId}/exercises`, { method: 'POST', cookie: coach, body: { title: 'c', prompt: 'p', mode: 'coached' } });
+    const at = (await api(app.base, `/api/exercises/${ex.body.id}/attempts`, { method: 'POST', cookie: learner })).body.id;
+    await api(app.base, `/api/attempts/${at}/rounds`, { method: 'POST', cookie: learner, body: { text: 'my draft' } });
+    if (submit) await api(app.base, `/api/attempts/${at}/submit`, { method: 'POST', cookie: learner, body: {} });
+  }
+  const c = await api(app.base, `/api/pairs/${pairId}/progress`, { cookie: coach });
+  assert.deepEqual(c.body.fidelity, { questions: 2, ai: 0, fallback: 2, flagged: 0 });
 });
