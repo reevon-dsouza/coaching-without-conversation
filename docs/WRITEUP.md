@@ -13,7 +13,7 @@ It runs: accounts, pairing by invite code, the brief editor, exercises, the ques
 3. **Improvement is measured on unassisted work.** "Probe" exercises have no AI help. Progress compares the first two probe scores with the last two, per skill. Separately, "lift" shows how much drafts improve with help. High lift with a flat probe score means the learner only improves when prompted.
 4. **The coach's score beats the AI's.** The app shows how often the coach left the AI's score alone, so the coach knows how far to trust the numbers.
 5. **An attempt keeps the brief version it started with**, so a coach's edit never changes a session already under way.
-6. **Small stack:** Node, Express, SQLite, no build step, three dependencies. The AI sits behind one interface, so the tests run against a fake.
+6. **Small stack:** Node, Express, SQLite, no build step, two dependencies. The AI sits behind one interface, so the tests run against a fake.
 
 ## Assumptions
 
@@ -24,7 +24,7 @@ It runs: accounts, pairing by invite code, the brief editor, exercises, the ques
 
 ## Limits
 
-- So far the Claude path has only been tested against a stand-in; the demo uses a fake AI.
+- The real model runs on Groq (`openai/gpt-oss-120b`). So far that path has only been tested against a stand-in; the demo uses a fake AI.
 - No real coach or learner has used it.
 - The wording check can miss a paraphrase; the AI judge is the backstop.
 - Three probes is a small sample, so the progress signal is noisy.

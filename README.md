@@ -22,22 +22,23 @@ FAKE_AI=1 npm start
 $env:FAKE_AI='1'; npm start
 ```
 
-**With Claude:**
+**With a real model, through [Groq](https://console.groq.com):**
 
 ```
 # macOS / Linux
-ANTHROPIC_API_KEY=your-key npm start
+GROQ_API_KEY=your-key npm start
 
 # Windows PowerShell
-$env:ANTHROPIC_API_KEY='your-key'; npm start
+$env:GROQ_API_KEY='your-key'; npm start
 ```
 
 Then open http://localhost:3000.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `FAKE_AI` | unset | Set to `1` to use the canned fake AI instead of Claude |
-| `ANTHROPIC_API_KEY` | none | Needed when `FAKE_AI` is not `1` |
+| `FAKE_AI` | unset | Set to `1` to use the canned fake AI instead of Groq |
+| `GROQ_API_KEY` | none | Needed when `FAKE_AI` is not `1`; the app refuses to start without one or the other |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Any Groq model that supports strict JSON-schema output |
 | `PORT` | `3000` | Port to listen on |
 | `DB_PATH` | `coach.db` | SQLite file; created on first run |
 
@@ -69,7 +70,7 @@ npm test
 | `src/mediator.js` | Builds the AI's instructions; the three checks and the fallback |
 | `src/grading.js` | Rubric grading, evidence-quote check, coach-wins score rule |
 | `src/progress.js` | Probe score, lift, fidelity stats, grader agreement |
-| `src/ai/` | `claude.js` (real) and `fake.js` (tests and demo) |
+| `src/ai/` | `groq.js` (real) and `fake.js` (tests and demo) |
 | `src/routes/` | HTTP routes for pairs, attempts and progress |
 | `public/` | Plain HTML and JS screens for coach and learner |
 | `test/` | `node:test` suites |
@@ -77,6 +78,7 @@ npm test
 ## Known limits
 
 - The leak check matches wording, so a paraphrase of the coach's private goal relies on the AI judge to catch it.
+- If Groq rate-limits or errors on a question, the learner gets the coach's fallback question instead.
 - If the AI grader fails, the attempt shows as ungraded and the coach scores it by hand; the error is not logged.
 - Expired sessions are never deleted from the database.
 - No mobile layout, notifications or email.
