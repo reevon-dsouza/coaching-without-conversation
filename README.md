@@ -2,7 +2,9 @@
 
 A multi-user web app where a coach (A) sharpens how a learner (B) thinks, and the two never talk to each other. The coach writes a private brief. An AI turns that brief into one question at a time while the learner works. Every AI question is checked against the coach's rules before the learner sees it.
 
-The one-page write-up is in [docs/WRITEUP.md](docs/WRITEUP.md). The full design is in [the spec](docs/superpowers/specs/2026-12-05-coaching-without-conversation-design.md).
+Live app: https://coaching-without-conversation.onrender.com (free hosting, so the first load can take a minute and data resets when it sleeps).
+
+A walkthrough of the thinking, with a real run, is in [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md). The one-page write-up is in [docs/WRITEUP.md](docs/WRITEUP.md). The full design is in [the spec](docs/superpowers/specs/2026-12-05-coaching-without-conversation-design.md).
 
 ## Run it
 
