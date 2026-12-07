@@ -32,6 +32,8 @@ GROQ_API_KEY=your-key npm start
 $env:GROQ_API_KEY='your-key'; npm start
 ```
 
+Or copy `.env.example` to `.env` and put the settings there; `npm start` loads it.
+
 Then open http://localhost:3000.
 
 | Variable | Default | What it does |

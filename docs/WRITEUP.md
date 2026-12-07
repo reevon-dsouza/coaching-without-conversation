@@ -24,7 +24,7 @@ It runs: accounts, pairing by invite code, the brief editor, exercises, the ques
 
 ## Limits
 
-- The real model runs on Groq (`openai/gpt-oss-120b`). So far that path has only been tested against a stand-in; the demo uses a fake AI.
+- The real model runs on Groq (`openai/gpt-oss-120b`). It has been run end to end on one demo exercise, not at any scale.
 - No real coach or learner has used it.
 - The wording check can miss a paraphrase; the AI judge is the backstop.
 - Three probes is a small sample, so the progress signal is noisy.
